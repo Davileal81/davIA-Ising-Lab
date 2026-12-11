@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>davIA Ising Lab | Simulação Científica 1D, 2D & 3D</title>
+  <style>
+    :root {
+      --bg: #080E1A;
+      --panel: #101B2D;
+      --panel2: #15243A;
+      --border: #263B56;
+      --accent: #38BDF8;
+      --green: #22C55E;
+      --orange: #F59E0B;
+      --red: #EF4444;
+      --text: #E5EDF7;
+      --muted: #8FA3BC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* CABEÇALHO */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+    }
+
+    .dim-tabs {
+      display: flex;
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .dim-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .dim-btn:hover {
+      color: var(--text);
+      background-color: var(--panel2);
+    }
+
+    .dim-btn.active {
+      background-color: var(--accent);
+      color: #07111F;
+    }
+
+    .system-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* LAYOUT PRINCIPAL */
+    .main-container {
+      display: flex;
+      flex: 1;
+      padding: 14px 18px;
+      gap: 16px;
+    }
+
+    /* SIDEBAR */
+    aside.sidebar {
+      width: 295px;
+      min-width: 280px;
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow-y: auto;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .sub-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+      margin-top: 6px;
+      text-transform: uppercase;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .control-header span.val {
+      color: var(--text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--panel2);
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    select {
+      background-color: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 5px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #07111F;
+      cursor: pointer;
+      text-align: center;
+      transition: filter 0.15s, transform 0.05s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-green { background-color: var(--green); }
+    .btn-orange { background-color: var(--orange); }
+    .btn-red { background-color: var(--red); }
+    .btn-accent { background-color: var(--accent); }
+    .btn-secondary {
+      background-color: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* ÁREA CENTRAL */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* CARDS DE MÉTRICAS */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .metric-card {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .metric-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ÁREA DE VISUALIZAÇÃO E GRÁFICOS */
+    .visuals-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .panel-box {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .panel-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      position: relative;
+      min-height: 360px;
+      background-color: #0B1424;
+      border-radius: 6px;
+      border: 1px solid #1E2F47;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .charts-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chart-wrapper {
+      flex: 1;
+      position: relative;
+      min-height: 195px;
+      background-color: #0B1424;
+      border-radius: 6px;
+      border: 1px solid #1E2F47;
+    }
+
+    .legend-inline {
+      display: flex;
+      gap: 12px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* CONTROLES EXTRAS 3D */
+    .controls-3d {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--panel2);
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+
+    .controls-3d.visible {
+      display: flex;
+    }
+
+    /* RODAPÉ */
+    footer {
+      background-color: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 9px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .status-box {
+      font-weight: 700;
+    }
+
+    .status-val {
+      color: var(--green);
+      margin-left: 6px;
+    }
+
+    @media (max-width: 1100px) {
+      .main-container {
+        flex-direction: column;
+      }
+      aside.sidebar {
+        width: 100%;
+      }
+      .visuals-grid {
+        grid-template-columns: 1fr;
+      }
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABEÇALHO -->
+  <header>
+    <div class="brand-group">
+      <div class="brand-title">davIA Ising Lab</div>
+      <div class="brand-sub" id="headerSubtitle">1D &nbsp;|&nbsp; MODELO DE ISING &nbsp;|&nbsp; METROPOLIS</div>
+    </div>
+
+    <!-- SELETOR DE DIMENSÃO -->
+    <div class="dim-tabs">
+      <button class="dim-btn active" data-dim="1" onclick="switchDimension(1)">Perfil 1D</button>
+      <button class="dim-btn" data-dim="2" onclick="switchDimension(2)">Perfil 2D</button>
+      <button class="dim-btn" data-dim="3" onclick="switchDimension(3)">Perfil 3D</button>
+    </div>
+
+    <div class="system-badge" id="systemBadge">● SISTEMA 1D (N = 50)</div>
+  </header>
+
+  <!-- CORPO PRINCIPAL -->
+  <div class="main-container">
+    <!-- PAINEL LATERAL -->
+    <aside class="sidebar">
+      <div class="section-title">CONFIGURAÇÃO</div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span id="sizeLabel">Número de spins (N)</span>
+          <span class="val" id="sizeVal">50</span>
+        </div>
+        <input type="range" id="sizeInput" min="10" max="200" step="1" value="50" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Temperatura (T)</span>
+          <span class="val" id="tempVal">2.0</span>
+        </div>
+        <input type="range" id="tempInput" min="0" max="8" step="0.05" value="2.0" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Acoplamento (J)</span>
+          <span class="val" id="jVal">1.0</span>
+        </div>
+        <input type="range" id="jInput" min="-3" max="3" step="0.1" value="1.0" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Campo magnético (H)</span>
+          <span class="val" id="hVal">0.0</span>
+        </div>
+        <input type="range" id="hInput" min="-3" max="3" step="0.1" value="0.0" />
+      </div>
+
+      <div class="sub-label">ESTADO INICIAL</div>
+      <select id="initialSelect">
+        <option value="random">Aleatório</option>
+        <option value="up">Ordenado (+1)</option>
+        <option value="down">Ordenado (-1)</option>
+      </select>
+
+      <div class="control-group" style="margin-top: 6px;">
+        <div class="control-header">
+          <span>Velocidade (ms / varredura)</span>
+          <span class="val" id="speedVal">60 ms</span>
+        </div>
+        <input type="range" id="speedInput" min="10" max="500" step="10" value="60" />
+      </div>
+
+      <div class="sub-label">CONTROLES DE SIMULAÇÃO</div>
+
+      <div class="btn-grid">
+        <button class="btn btn-green" onclick="playSim()">▶ PLAY</button>
+        <button class="btn btn-orange" onclick="pauseSim()">Ⅱ PAUSE</button>
+        <button class="btn btn-red" onclick="stopSim()">■ STOP</button>
+        <button class="btn btn-accent" onclick="resetSim()">↻ RESET</button>
+      </div>
+
+      <button class="btn btn-secondary" onclick="singleSweep()">⏭ UMA VARREDURA</button>
+      <button class="btn btn-accent" onclick="applyParameters()">APLICAR PARÂMETROS</button>
+
+      <div class="sub-label">EXPORTAÇÃO DE DADOS</div>
+      <button class="btn btn-secondary" onclick="exportCSV()">EXPORTAR CSV</button>
+      <button class="btn btn-secondary" onclick="exportReport()">GERAR RELATÓRIO TXT</button>
+    </aside>
+
+    <!-- ÁREA CENTRAL -->
+    <main class="workspace">
+      <!-- CARDS DE MÉTRICAS -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-title">ENERGIA / SPIN</div>
+          <div class="metric-value" style="color: var(--accent);" id="metricEnergy">0.0000</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">MAGNETIZAÇÃO / SPIN</div>
+          <div class="metric-value" style="color: var(--green);" id="metricMag">0.0000</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">ACEITAÇÃO</div>
+          <div class="metric-value" style="color: var(--orange);" id="metricAccept">0.0%</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">VARREDURAS</div>
+          <div class="metric-value" style="color: var(--text);" id="metricSteps">0</div>
+        </div>
+      </div>
+
+      <!-- VISUALIZAÇÃO + GRÁFICOS -->
+      <div class="visuals-grid">
+        <!-- REDE DE SPINS -->
+        <div class="panel-box">
+          <div class="panel-header">
+            <div class="panel-title" id="latticeTitle">CADEIA UNIDIMENSIONAL DE SPINS</div>
+            <div class="legend-inline">
+              <span><i class="dot" style="background: var(--accent);"></i>Spin +1</span>
+              <span><i class="dot" style="background: var(--orange);"></i>Spin -1</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper" id="spinCanvasContainer">
+            <canvas id="spinCanvas"></canvas>
+          </div>
+
+          <!-- CONTROLES EXCLUSIVOS DO MODO 3D -->
+          <div class="controls-3d" id="controls3D">
+            <span>🖱️ Arraste o cubo para rotacionar</span>
+            <span style="margin-left:auto;">Camada Z:</span>
+            <select id="slice3DSelect" style="padding: 3px 8px; font-size: 0.76rem;" onchange="renderAll()">
+              <option value="all">Todas (Cubo Completo)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- GRÁFICOS DE EVOLUÇÃO TEMPORAL -->
+        <div class="charts-column">
+          <div class="panel-box" style="flex: 1;">
+            <div class="panel-header">
+              <div class="panel-title">ENERGIA POR SPIN (E / N)</div>
+              <div class="panel-hint" id="tcHint">Sem transição de fase finita em 1D</div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="energyCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="panel-box" style="flex: 1;">
+            <div class="panel-header">
+              <div class="panel-title">MAGNETIZAÇÃO POR SPIN</div>
+              <div class="legend-inline">
+                <span><i class="dot" style="background: var(--green);"></i>M / N</span>
+                <span><i class="dot" style="background: var(--orange);"></i>|M| / N</span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="magCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- RODAPÉ -->
+  <footer>
+    <div id="footerInfo">davIA Technologies &nbsp;|&nbsp; Modelo clássico de Ising 1D &nbsp;|&nbsp; kB = 1</div>
+    <div class="status-box">STATUS:<span class="status-val" id="statusText">PRONTO</span></div>
+  </footer>
+
+  <script>
+    // ============================================================
+    // PALETA DE CORES (IDÊNTICA AO MAIN.PY)
+    // ============================================================
+    const COLORS = {
+      bg: "#080E1A",
+      panel: "#101B2D",
+      panel2: "#15243A",
+      accent: "#38BDF8",
+      green: "#22C55E",
+      orange: "#F59E0B",
+      red: "#EF4444",
+      text: "#E5EDF7",
+      muted: "#8FA3BC",
+      grid: "rgba(143, 163, 188, 0.15)"
+    };
+
+    // ============================================================
+    // MODELO FÍSICO DE ISING (1D, 2D E 3D - METROPOLIS)
+    // ============================================================
+    class IsingModel {
+      constructor({ dim = 1, L = 50, T = 2.0, J = 1.0, H = 0.0, initial = "random" }) {
+        this.configure({ dim, L, T, J, H, initial });
+      }
+
+      configure({ dim, L, T, J, H, initial }) {
+        this.dim = Number(dim);
+        this.L = Math.max(3, Math.floor(Number(L)));
+        this.T = Math.max(0, Number(T));
+        this.J = Number(J);
+        this.H = Number(H);
+        this.initial = initial;
+
+        if (this.dim === 1) {
+          this.totalSpins = this.L;
+        } else if (this.dim === 2) {
+          this.totalSpins = this.L * this.L;
+        } else {
+          this.totalSpins = this.L * this.L * this.L;
+        }
+
+        this.spins = new Int8Array(this.totalSpins);
+        for (let i = 0; i < this.totalSpins; i++) {
+          if (initial === "up") {
+            this.spins[i] = 1;
+          } else if (initial === "down") {
+            this.spins[i] = -1;
+          } else {
+            this.spins[i] = Math.random() < 0.5 ? 1 : -1;
+          }
+        }
+
+        this.steps = 0;
+        this.acceptance = 0.0;
+
+        this.history = {
+          passo: [],
+          energia: [],
+          magnetizacao: [],
+          magnetizacao_abs: [],
+          aceitacao: []
+        };
+      }
+
+      // Soma dos primeiros vizinhos com condições de contorno periódicas
+      neighborSum(idx) {
+        const L = this.L;
+        if (this.dim === 1) {
+          const left = this.spins[(idx - 1 + L) % L];
+          const right = this.spins[(idx + 1) % L];
+          return left + right;
+        }
+
+        if (this.dim === 2) {
+          const x = idx % L;
+          const y = Math.floor(idx / L);
+          const up = this.spins[((y - 1 + L) % L) * L + x];
+          const down = this.spins[((y + 1) % L) * L + x];
+          const left = this.spins[y * L + ((x - 1 + L) % L)];
+          const right = this.spins[y * L + ((x + 1) % L)];
+          return up + down + left + right;
+        }
+
+        // 3D: idx = z * L^2 + y * L + x
+        const L2 = L * L;
+        const z = Math.floor(idx / L2);
+        const rem = idx % L2;
+        const y = Math.floor(rem / L);
+        const x = rem % L;
+
+        const xm = this.spins[z * L2 + y * L + ((x - 1 + L) % L)];
+        const xp = this.spins[z * L2 + y * L + ((x + 1) % L)];
+        const ym = this.spins[z * L2 + ((y - 1 + L) % L) * L + x];
+        const yp = this.spins[z * L2 + ((y + 1) % L) * L + x];
+        const zm = this.spins[((z - 1 + L) % L) * L2 + y * L + x];
+        const zp = this.spins[((z + 1) % L) * L2 + y * L + x];
+
+        return xm + xp + ym + yp + zm + zp;
+      }
+
+      energy() {
+        let interaction = 0;
+        let field = 0;
+        const L = this.L;
+
+        if (this.dim === 1) {
+          for (let i = 0; i < L; i++) {
+            const s = this.spins[i];
+            const right = this.spins[(i + 1) % L];
+            interaction += s * right;
+            field += s;
+          }
+        } else if (this.dim === 2) {
+          for (let y = 0; y < L; y++) {
+            for (let x = 0; x < L; x++) {
+              const s = this.spins[y * L + x];
+              const right = this.spins[y * L + ((x + 1) % L)];
+              const down = this.spins[((y + 1) % L) * L + x];
+              interaction += s * (right + down);
+              field += s;
+            }
+          }
+        } else {
+          const L2 = L * L;
+          for (let z = 0; z < L; z++) {
+            for (let y = 0; y < L; y++) {
+              for (let x = 0; x < L; x++) {
+                const s = this.spins[z * L2 + y * L + x];
+                const xp = this.spins[z * L2 + y * L + ((x + 1) % L)];
+                const yp = this.spins[z * L2 + ((y + 1) % L) * L + x];
+                const zp = this.spins[((z + 1) % L) * L2 + y * L + x];
+                interaction += s * (xp + yp + zp);
+                field += s;
+              }
+            }
+          }
+        }
+
+        return -this.J * interaction - this.H * field;
+      }
+
+      magnetization() {
+        let sum = 0;
+        for (let i = 0; i < this.totalSpins; i++) {
+          sum += this.spins[i];
+        }
+        return sum;
+      }
+
+      energyPerSpin() {
+        return this.energy() / this.totalSpins;
+      }
+
+      magnetizationPerSpin() {
+        return this.magnetization() / this.totalSpins;
+      }
+
+      sweep() {
+        let accepted = 0;
+        const N = this.totalSpins;
+
+        for (let step = 0; step < N; step++) {
+          const i = Math.floor(Math.random() * N);
+          const spin = this.spins[i];
+          const sumNeighbors = this.neighborSum(i);
+
+          const deltaE = 2 * spin * (this.J * sumNeighbors + this.H);
+
+          let accept = false;
+          if (deltaE <= 0) {
+            accept = true;
+          } else if (this.T > 0) {
+            const prob = Math.exp(-deltaE / this.T);
+            accept = Math.random() < prob;
+          }
+
+          if (accept) {
+            this.spins[i] = -spin;
+            accepted++;
+          }
+        }
+
+        this.steps += 1;
+        this.acceptance = accepted / N;
+        this.record();
+      }
+
+      record() {
+        const m = this.magnetizationPerSpin();
+        this.history.passo.push(this.steps);
+        this.history.energia.push(this.energyPerSpin());
+        this.history.magnetizacao.push(m);
+        this.history.magnetizacao_abs.push(Math.abs(m));
+        this.history.aceitacao.push(this.acceptance);
+
+        // Mantém histórico fluido até 1500 pontos para desempenho contínuo
+        if (this.history.passo.length > 1500) {
+          this.history.passo.shift();
+          this.history.energia.shift();
+          this.history.magnetizacao.shift();
+          this.history.magnetizacao_abs.shift();
+          this.history.aceitacao.shift();
+        }
+      }
+    }
+
+    // ============================================================
+    // ESTADO DA APLICAÇÃO E CONTROLES
+    // ============================================================
+    let currentDim = 1;
+    let model = null;
+    let running = false;
+    let timerId = null;
+
+    // Ângulos de câmera para visualização 3D
+    let rotX = -0.45;
+    let rotY = 0.65;
+    let isDragging3D = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+
+    // Elementos DOM
+    const sizeInput = document.getElementById("sizeInput");
+    const tempInput = document.getElementById("tempInput");
+    const jInput = document.getElementById("jInput");
+    const hInput = document.getElementById("hInput");
+    const initialSelect = document.getElementById("initialSelect");
+    const speedInput = document.getElementById("speedInput");
+
+    // Atualização em tempo real dos rótulos dos sliders
+    sizeInput.addEventListener("input", () => {
+      const val = Number(sizeInput.value);
+      if (currentDim === 1) {
+        document.getElementById("sizeVal").textContent = `${val}`;
+      } else if (currentDim === 2) {
+        document.getElementById("sizeVal").textContent = `${val} × ${val} (${val * val})`;
+      } else {
+        document.getElementById("sizeVal").textContent = `${val}³ (${val * val * val})`;
+      }
+    });
+
+    tempInput.addEventListener("input", () => {
+      document.getElementById("tempVal").textContent = Number(tempInput.value).toFixed(2);
+      if (model) model.T = Number(tempInput.value);
+    });
+
+    jInput.addEventListener("input", () => {
+      document.getElementById("jVal").textContent = Number(jInput.value).toFixed(1);
+      if (model) model.J = Number(jInput.value);
+    });
+
+    hInput.addEventListener("input", () => {
+      document.getElementById("hVal").textContent = Number(hInput.value).toFixed(1);
+      if (model) model.H = Number(hInput.value);
+    });
+
+    speedInput.addEventListener("input", () => {
+      document.getElementById("speedVal").textContent = `${speedInput.value} ms`;
+      if (running) {
+        pauseSim();
+        playSim();
+      }
+    });
+
+    // Interação de rotação 3D com mouse/toque
+    const spinCanvas = document.getElementById("spinCanvas");
+    spinCanvas.addEventListener("mousedown", (e) => {
+      if (currentDim !== 3) return;
+      isDragging3D = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isDragging3D || currentDim !== 3) return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      rotY += dx * 0.01;
+      rotX += dy * 0.01;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      drawSpins();
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDragging3D = false;
+    });
+
+    // Suporte touch para 3D
+    spinCanvas.addEventListener("touchstart", (e) => {
+      if (currentDim !== 3 || e.touches.length !== 1) return;
+      isDragging3D = true;
+      lastMouseX = e.touches[0].clientX;
+      lastMouseY = e.touches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener("touchmove", (e) => {
+      if (!isDragging3D || currentDim !== 3 || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - lastMouseX;
+      const dy = e.touches[0].clientY - lastMouseY;
+      rotY += dx * 0.01;
+      rotX += dy * 0.01;
+      lastMouseX = e.touches[0].clientX;
+      lastMouseY = e.touches[0].clientY;
+      drawSpins();
+    }, { passive: true });
+
+    window.addEventListener("touchend", () => {
+      isDragging3D = false;
+    });
+
+    // ============================================================
+    // TROCA ENTRE PERFIS 1D, 2D E 3D
+    // ============================================================
+    function switchDimension(dim) {
+      stopSim();
+      currentDim = dim;
+
+      // Atualiza botões de aba
+      document.querySelectorAll(".dim-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.dim) === dim);
+      });
+
+      const controls3D = document.getElementById("controls3D");
+
+      if (dim === 1) {
+        sizeInput.min = 10;
+        sizeInput.max = 200;
+        sizeInput.value = 50;
+        tempInput.value = 2.0;
+        document.getElementById("sizeLabel").textContent = "Número de spins (N)";
+        document.getElementById("headerSubtitle").innerHTML = "1D &nbsp;|&nbsp; MODELO DE ISING &nbsp;|&nbsp; METROPOLIS";
+        document.getElementById("latticeTitle").textContent = "CADEIA UNIDIMENSIONAL DE SPINS";
+        document.getElementById("tcHint").textContent = "Sem transição de fase finita em 1D";
+        document.getElementById("footerInfo").innerHTML = "davIA Technologies &nbsp;|&nbsp; Modelo clássico de Ising 1D &nbsp;|&nbsp; kB = 1";
+        controls3D.classList.remove("visible");
+      } else if (dim === 2) {
+        sizeInput.min = 10;
+        sizeInput.max = 80;
+        sizeInput.value = 35;
+        tempInput.value = 2.25;
+        document.getElementById("sizeLabel").textContent = "Lado da grade (L × L)";
+        document.getElementById("headerSubtitle").innerHTML = "2D &nbsp;|&nbsp; REDE QUADRADA &nbsp;|&nbsp; METROPOLIS";
+        document.getElementById("latticeTitle").textContent = "REDE BIDIMENSIONAL DE SPINS (L × L)";
+        document.getElementById("tcHint").textContent = "Temp. Crítica Onsager: Tc ≈ 2.269 J/kB";
+        document.getElementById("footerInfo").innerHTML = "davIA Technologies &nbsp;|&nbsp; Modelo clássico de Ising 2D &nbsp;|&nbsp; kB = 1";
+        controls3D.classList.remove("visible");
+      } else {
+        sizeInput.min = 4;
+        sizeInput.max = 16;
+        sizeInput.value = 8;
+        tempInput.value = 4.50;
+        document.getElementById("sizeLabel").textContent = "Aresta do cubo (L × L × L)";
+        document.getElementById("headerSubtitle").innerHTML = "3D &nbsp;|&nbsp; REDE CÚBICA &nbsp;|&nbsp; METROPOLIS";
+        document.getElementById("latticeTitle").textContent = "REDE TRIDIMENSIONAL DE SPINS (L³)";
+        document.getElementById("tcHint").textContent = "Temp. Crítica 3D: Tc ≈ 4.511 J/kB";
+        document.getElementById("footerInfo").innerHTML = "davIA Technologies &nbsp;|&nbsp; Modelo clássico de Ising 3D &nbsp;|&nbsp; kB = 1";
+        controls3D.classList.add("visible");
+      }
+
+      sizeInput.dispatchEvent(new Event("input"));
+      tempInput.dispatchEvent(new Event("input"));
+
+      createModel();
+      renderAll();
+      setStatus(`PERFIL ${dim}D CARREGADO`);
+    }
+
+    function createModel() {
+      const L = Number(sizeInput.value);
+      model = new IsingModel({
+        dim: currentDim,
+        L: L,
+        T: Number(tempInput.value),
+        J: Number(jInput.value),
+        H: Number(hInput.value),
+        initial: initialSelect.value
+      });
+      model.record();
+
+      // Atualiza badge superior
+      document.getElementById("systemBadge").textContent =
+        `● SISTEMA ${currentDim}D (${model.totalSpins} spins)`;
+
+      // Atualiza seletor de camadas 3D
+      if (currentDim === 3) {
+        const sliceSelect = document.getElementById("slice3DSelect");
+        sliceSelect.innerHTML = `<option value="all">Todas (Cubo Completo)</option>`;
+        for (let z = 0; z < L; z++) {
+          const opt = document.createElement("option");
+          opt.value = z;
+          opt.textContent = `Plano Z = ${z + 1}`;
+          sliceSelect.appendChild(opt);
+        }
+      }
+    }
+
+    function setStatus(text, color = COLORS.green) {
+      const el = document.getElementById("statusText");
+      el.textContent = text;
+      el.style.color = color;
+    }
+
+    // ============================================================
+    // CONTROLES DE EXECUÇÃO
+    // ============================================================
+    function playSim() {
+      if (running) return;
+      running = true;
+      setStatus("SIMULANDO", COLORS.green);
+
+      const delay = Math.max(10, Number(speedInput.value));
+      timerId = setInterval(() => {
+        model.sweep();
+        renderAll();
+      }, delay);
+    }
+
+    function pauseSim() {
+      running = false;
+      clearInterval(timerId);
+      setStatus("PAUSADO", COLORS.orange);
+    }
+
+    function stopSim() {
+      running = false;
+      clearInterval(timerId);
+      setStatus("PARADO", COLORS.red);
+    }
+
+    function resetSim() {
+      stopSim();
+      createModel();
+      renderAll();
+      setStatus("REINICIADO", COLORS.accent);
+    }
+
+    function singleSweep() {
+      if (running) return;
+      model.sweep();
+      renderAll();
+      setStatus("UMA VARREDURA EXECUTADA", COLORS.accent);
+    }
+
+    function applyParameters() {
+      stopSim();
+      createModel();
+      renderAll();
+      setStatus("PARÂMETROS APLICADOS", COLORS.green);
+    }
+
+    // ============================================================
+    // RENDERIZAÇÃO VISUAL (1D, 2D E 3D)
+    // ============================================================
+    function resizeCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width: rect.width, height: rect.height };
+    }
+
+    function renderAll() {
+      if (!model) return;
+      updateMetrics();
+      drawSpins();
+      drawEnergyChart();
+      drawMagChart();
+    }
+
+    function updateMetrics() {
+      document.getElementById("metricEnergy").textContent = model.energyPerSpin().toFixed(4);
+      document.getElementById("metricMag").textContent = model.magnetizationPerSpin().toFixed(4);
+      document.getElementById("metricAccept").textContent = `${(model.acceptance * 100).toFixed(1)}%`;
+      document.getElementById("metricSteps").textContent = model.steps;
+    }
+
+    function drawSpins() {
+      const { ctx, width, height } = resizeCanvas(spinCanvas);
+      ctx.clearRect(0, 0, width, height);
+
+      if (model.dim === 1) {
+        drawSpins1D(ctx, width, height);
+      } else if (model.dim === 2) {
+        drawSpins2D(ctx, width, height);
+      } else {
+        drawSpins3D(ctx, width, height);
+      }
+    }
+
+    // --- DESENHO 1D (SETAS VETORIAIS) ---
+    function drawSpins1D(ctx, w, h) {
+      const N = model.L;
+      const padX = 24;
+      const usableW = w - padX * 2;
+      const stepX = usableW / N;
+      const centerY = h / 2;
+      const arrowH = Math.min(h * 0.34, 95);
+
+      // Linha central de referência
+      ctx.strokeStyle = "rgba(143, 163, 188, 0.2)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX, centerY);
+      ctx.lineTo(w - padX, centerY);
+      ctx.stroke();
+
+      for (let i = 0; i < N; i++) {
+        const s = model.spins[i];
+        const x = padX + (i + 0.5) * stepX;
+        const y1 = centerY + (s === 1 ? arrowH * 0.45 : -arrowH * 0.45);
+        const y2 = centerY + (s === 1 ? -arrowH * 0.55 : arrowH * 0.55);
+
+        const color = s === 1 ? COLORS.accent : COLORS.orange;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = Math.max(1.4, Math.min(3.2, stepX * 0.35));
+
+        // Haste da seta
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        ctx.lineTo(x, y2);
+        ctx.stroke();
+
+        // Ponta da seta
+        const headSize = Math.max(3, Math.min(7, stepX * 0.45));
+        ctx.beginPath();
+        if (s === 1) {
+          ctx.moveTo(x, y2 - 2);
+          ctx.lineTo(x - headSize * 0.6, y2 + headSize);
+          ctx.lineTo(x + headSize * 0.6, y2 + headSize);
+        } else {
+          ctx.moveTo(x, y2 + 2);
+          ctx.lineTo(x - headSize * 0.6, y2 - headSize);
+          ctx.lineTo(x + headSize * 0.6, y2 - headSize);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = "11px Segoe UI";
+      ctx.textAlign = "center";
+      ctx.fillText(`Posição na cadeia (0 a ${N - 1})`, w / 2, h - 10);
+    }
+
+    // --- DESENHO 2D (GRADE QUADRADA) ---
+    function drawSpins2D(ctx, w, h) {
+      const L = model.L;
+      const pad = 16;
+      const size = Math.min(w - pad * 2, h - pad * 2);
+      const startX = (w - size) / 2;
+      const startY = (h - size) / 2;
+      const cell = size / L;
+
+      for (let y = 0; y < L; y++) {
+        for (let x = 0; x < L; x++) {
+          const s = model.spins[y * L + x];
+          ctx.fillStyle = s === 1 ? COLORS.accent : COLORS.orange;
+          ctx.fillRect(
+            startX + x * cell,
+            startY + y * cell,
+            Math.ceil(cell),
+            Math.ceil(cell)
+          );
+        }
+      }
+
+      // Grade sutil se células forem grandes o suficiente
+      if (cell >= 6) {
+        ctx.strokeStyle = "rgba(8, 14, 26, 0.35)";
+        ctx.lineWidth = 0.8;
+        for (let i = 0; i <= L; i++) {
+          ctx.beginPath();
+          ctx.moveTo(startX + i * cell, startY);
+          ctx.lineTo(startX + i * cell, startY + size);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(startX, startY + i * cell);
+          ctx.lineTo(startX + size, startY + i * cell);
+          ctx.stroke();
+        }
+      }
+
+      ctx.strokeStyle = "#34445C";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(startX, startY, size, size);
+    }
+
+    // --- DESENHO 3D (PROJEÇÃO CÚBICA INTERATIVA) ---
+    function drawSpins3D(ctx, w, h) {
+      const L = model.L;
+      const L2 = L * L;
+      const sliceFilter = document.getElementById("slice3DSelect").value;
+
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+
+      const scale = Math.min(w, h) * 0.56 / L;
+      const cx = w / 2;
+      const cy = h / 2;
+      const half = (L - 1) / 2;
+
+      const points = [];
+
+      for (let z = 0; z < L; z++) {
+        if (sliceFilter !== "all" && Number(sliceFilter) !== z) continue;
+
+        for (let y = 0; y < L; y++) {
+          for (let x = 0; x < L; x++) {
+            const s = model.spins[z * L2 + y * L + x];
+
+            // Coordenadas centradas
+            const px = x - half;
+            const py = y - half;
+            const pz = z - half;
+
+            // Rotação em torno de Y
+            const x1 = px * cosY - pz * sinY;
+            const z1 = px * sinY + pz * cosY;
+
+            // Rotação em torno de X
+            const y2 = py * cosX - z1 * sinX;
+            const z2 = py * sinX + z1 * cosX;
+
+            // Perspectiva suave
+            const fov = L * 3.2;
+            const factor = fov / (fov + z2);
+
+            const screenX = cx + x1 * scale * factor;
+            const screenY = cy + y2 * scale * factor;
+
+            points.push({
+              screenX,
+              screenY,
+              depth: z2,
+              factor,
+              spin: s
+            });
+          }
+        }
+      }
+
+      // Ordenação Painter's Algorithm (do fundo para frente)
+      points.sort((a, b) => b.depth - a.depth);
+
+      const baseRadius = Math.max(2.6, Math.min(11, scale * 0.34));
+
+      for (const pt of points) {
+        const r = baseRadius * pt.factor;
+        ctx.beginPath();
+        ctx.arc(pt.screenX, pt.screenY, r, 0, Math.PI * 2);
+
+        if (pt.spin === 1) {
+          ctx.fillStyle = COLORS.accent;
+        } else {
+          ctx.fillStyle = COLORS.orange;
+        }
+
+        ctx.fill();
+        ctx.strokeStyle = "rgba(8, 14, 26, 0.65)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+
+    // ============================================================
+    // GRÁFICOS DE SÉRIES TEMPORAIS (ENERGIA E MAGNETIZAÇÃO)
+    // ============================================================
+    function drawEnergyChart() {
+      const canvas = document.getElementById("energyCanvas");
+      const { ctx, width, height } = resizeCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+
+      const data = model.history.energia;
+      if (data.length === 0) return;
+
+      const minVal = Math.min(...data, -model.dim * Math.abs(model.J) - Math.abs(model.H));
+      const maxVal = Math.max(...data, 0.5);
+
+      drawLineSeries(ctx, width, height, [
+        { values: data, color: COLORS.accent, lineWidth: 1.8 }
+      ], minVal, maxVal, "E/N");
+    }
+
+    function drawMagChart() {
+      const canvas = document.getElementById("magCanvas");
+      const { ctx, width, height } = resizeCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+
+      const mag = model.history.magnetizacao;
+      const magAbs = model.history.magnetizacao_abs;
+      if (mag.length === 0) return;
+
+      drawLineSeries(ctx, width, height, [
+        { values: mag, color: COLORS.green, lineWidth: 1.6 },
+        { values: magAbs, color: COLORS.orange, lineWidth: 1.2, alpha: 0.85 }
+      ], -1.08, 1.08, "M/N");
+    }
+
+    function drawLineSeries(ctx, w, h, seriesList, minY, maxY, yLabel) {
+      const padL = 46;
+      const padR = 14;
+      const padT = 14;
+      const padB = 24;
+
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const spanY = (maxY - minY) || 1;
+
+      // Grade horizontal e rótulos Y
+      ctx.strokeStyle = COLORS.grid;
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = "10px Segoe UI";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      const ticks = 4;
+      for (let i = 0; i <= ticks; i++) {
+        const frac = i / ticks;
+        const y = padT + frac * plotH;
+        const val = maxY - frac * spanY;
+
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+
+        ctx.fillText(val.toFixed(2), padL - 6, y);
+      }
+
+      // Linha de zero (se dentro do intervalo)
+      if (minY < 0 && maxY > 0) {
+        const zeroY = padT + ((maxY - 0) / spanY) * plotH;
+        ctx.strokeStyle = "rgba(229, 237, 247, 0.25)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, zeroY);
+        ctx.lineTo(w - padR, zeroY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Plota cada série
+      for (const s of seriesList) {
+        const vals = s.values;
+        if (vals.length < 1) continue;
+
+        ctx.save();
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.lineWidth || 1.5;
+        ctx.globalAlpha = s.alpha || 1;
+        ctx.beginPath();
+
+        vals.forEach((v, idx) => {
+          const x = padL + (vals.length === 1 ? 0 : (idx / (vals.length - 1)) * plotW);
+          const y = padT + ((maxY - v) / spanY) * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Rótulo eixo X
+      const steps = model.history.passo;
+      ctx.fillStyle = COLORS.muted;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(
+        `Varreduras (${steps[0] ?? 0} → ${steps[steps.length - 1] ?? 0})`,
+        padL + plotW / 2,
+        h - 4
+      );
+    }
+
+    // ============================================================
+    // EXPORTAÇÃO CSV E RELATÓRIO TXT (IDÊNTICO AO PYTHON)
+    // ============================================================
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      const h = model.history;
+      const lines = [
+        "Varredura;Energia_por_spin;Magnetizacao;Magnetizacao_absoluta;Aceitacao"
+      ];
+
+      for (let i = 0; i < h.passo.length; i++) {
+        lines.push([
+          h.passo[i],
+          h.energia[i].toFixed(6),
+          h.magnetizacao[i].toFixed(6),
+          h.magnetizacao_abs[i].toFixed(6),
+          h.aceitacao[i].toFixed(6)
+        ].join(";"));
+      }
+
+      downloadFile(
+        `ising_${currentDim}d_resultados.csv`,
+        "\uFEFF" + lines.join("\n"),
+        "text/csv;charset=utf-8;"
+      );
+      setStatus("CSV EXPORTADO", COLORS.green);
+    }
+
+    function exportReport() {
+      const dimNames = { 1: "unidimensional (1D)", 2: "bidimensional (2D)", 3: "tridimensional (3D)" };
+      const neighbors = { 1: 2, 2: 4, 3: 6 };
+
+      const content = `DAVIA ISING LAB ${currentDim}D
+RELATÓRIO DE SIMULAÇÃO
+
+MODELO FÍSICO
+Modelo de Ising ${dimNames[currentDim]}
+Algoritmo: Metropolis
+Condições de contorno: periódicas (${neighbors[currentDim]} primeiros vizinhos)
+
+PARÂMETROS
+Dimensão: ${currentDim}D
+Parâmetro linear (L): ${model.L}
+Total de spins (N): ${model.totalSpins}
+Temperatura (T): ${model.T}
+Acoplamento (J): ${model.J}
+Campo magnético (H): ${model.H}
+Constante de Boltzmann: kB = 1
+
+RESULTADOS
+Varreduras: ${model.steps}
+Energia total: ${model.energy().toFixed(6)}
+Energia por spin: ${model.energyPerSpin().toFixed(6)}
+Magnetização: ${model.magnetization()}
+Magnetização por spin: ${model.magnetizationPerSpin().toFixed(6)}
+Aceitação: ${(model.acceptance * 100).toFixed(2)}%
+
+OBSERVAÇÃO
+A simulação utiliza uma rede ${dimNames[currentDim]} com interação
+entre ${neighbors[currentDim]} primeiros vizinhos e contorno periódico.
+`;
+
+      downloadFile(
+        `relatorio_ising_${currentDim}d.txt`,
+        content,
+        "text/plain;charset=utf-8;"
+      );
+      setStatus("RELATÓRIO TXT GERADO", COLORS.green);
+    }
+
+    // Redimensionamento responsivo
+    window.addEventListener("resize", renderAll);
+
+    // Inicialização padrão (Perfil 1D)
+    switchDimension(1);
+  </script>
+</body>
+</html>
